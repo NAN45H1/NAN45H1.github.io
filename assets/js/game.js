@@ -638,12 +638,12 @@
       selectForm(f, list.indexOf(f) > list.indexOf(form) ? 1 : -1);
     });
   });
-  // Play mode is desktop only (level.js); below that the card only switches Mikes.
+  // Play mode (level.js) runs on every screen; touch screens get buttons for it.
   var mqDesk = window.matchMedia('(min-width: 1000px)');
-  function canPlay() { return mqDesk.matches && !!window.MikeLevel && !!SPR; }
+  function canPlay() { return !!window.MikeLevel && !!SPR; }
   function setKeysHint() {
     $('sel-keys').textContent = hasTouch && !mqDesk.matches ? 'Swipe or tap a face to switch'
-      : mqDesk.matches ? '← → or A D to switch · Enter to walk' : '← → or A D to switch';
+      : '← → or A D to switch · Enter to walk';
   }
   setKeysHint();
   mqDesk.addEventListener && mqDesk.addEventListener('change', setKeysHint);

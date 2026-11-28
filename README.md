@@ -18,18 +18,19 @@ timeline of log entries with what I built, what broke and what I fixed.
 
 ## Play mode
 
-On a desktop screen (1000px or wider), pick a Mike and press **Walk as …**. The
-home page turns into a small platformer: the headings, cards and log entries are
-the platforms, and every link still works.
+Pick a Mike and press **Walk as …**. The home page turns into a small
+platformer: the headings, cards and log entries are the platforms, and every
+link still works. On a phone or tablet, buttons appear at the bottom of the
+screen.
 
-| Key | Does |
-|---|---|
-| ← → or A D | walk |
-| Space | jump |
-| S or ↓ | drop down |
-| X | skill: a shortcut up or across, or an effect on the text nearby |
-| E | talk to another Mike, switch to him, open a link |
-| Esc | exit |
+| Key | Touch | Does |
+|---|---|---|
+| ← → or A D | ◀ ▶ (hold) | walk |
+| Space | ▲ | jump |
+| S or ↓ | ▼ | drop down |
+| X | X | skill: a shortcut up or across, or an effect on the text nearby |
+| E | E | talk to another Mike, switch to him, open a link |
+| Esc | Exit | exit |
 
 Talk to all six Mikes to hear their stories. Someone else is waiting after that.
 

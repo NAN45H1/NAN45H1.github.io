@@ -108,10 +108,11 @@ The home page (`index.html`, `game: true` in its front matter) has four parts:
    ability and name bottom left, and one "Story & skill" panel bottom right
    (origin, album covers for shoegaze, then the ability, what it does and the
    style). The faces run along the bottom edge; "Walk as …" sits in the bottom
-   notch. On phones (760px and narrower) there's no snapping, and the card
+   notch. Below 1000px (phones, tablets) there's no snapping, and the card
    is at least one screen tall and grows with its content (no scroll box inside the
-   page). The order is Mike, name, faces, story & skill, stats. On the gig board,
-   each card shows a slice of the next one so it's clear you can swipe.
+   page, which play mode needs). On phones (760px and narrower) the order is
+   Mike, name, faces, story & skill, stats. On the gig board, each card shows a
+   slice of the next one so it's clear you can swipe.
 3. **Gig board** (a purple slab): every project is a gig card, in progress
    first, then finished, on a carousel with a "1 of N" pager, chamfered arrows
    and buttons that jump to a group. Each card shows the part number, status,
@@ -120,8 +121,8 @@ The home page (`index.html`, `game: true` in its front matter) has four parts:
    Every card is a normal link.
 4. **Latest from the log**: the five newest entries.
 
-On screens 1000px wide or more, the whole page is also a small platformer level
-(see Play mode below).
+On every screen, the whole page is also a small platformer level (see Play mode
+below).
 
 - Mike texts (name, colour, ability, style, stats 0-10, origin story, and for
   shoegaze the albums with their colour and cover): `_data/mikes.yml`. Edit them
@@ -140,16 +141,34 @@ On screens 1000px wide or more, the whole page is also a small platformer level
 
 ## Play mode
 
-Desktop only (1000px and wider). "Walk as …" on the select starts it; Esc or the
+"Walk as …" on the select (or tapping the big Mike) starts it; Esc or the
 Exit button ends it and the page scrolls normally again. One canvas lies over
 the page with `pointer-events: none`, so every link and button stays clickable,
 and the page scrolls to keep Mike in view. Only the existing sprite sheets are
 used; platforms, bridges, stairs, glow lines, bubbles and the HUD are code and
 CSS. The HUD is one small dark bar in the bottom-left corner (stories heard,
-Exit).
+Exit); on touch screens it sits top right, under the header.
 
 **Keys** (only taken while playing): ←/→ or A/D walk, Space jump, S or ↓ drop
 down through a one-way platform, X skill, E talk / switch / open, Esc exit.
+
+**Touch** (phones, tablets, and any window under 1000px): buttons along the
+bottom, ◀ ▼ ▶ on the left thumb and X E ▲ on the right. Hold ◀ ▶ to walk; the
+others act on each tap, and several fingers work at once (hold ▶, tap ▲).
+
+**Phones and tablets (under 1000px).** The world is scaled down: `SMALL_JUMP`
+(132px, in `level.js`) instead of 176, Mike drawn at 64px instead of 128, and
+every other distance and speed in `level.js` scales with it (`U`), so the feel
+is the same. Everything that's solid on desktop is one-way here (the one-column
+layout stacks things too close for head room). There are no side margins, so
+the ladders run up the right edge of the content: the hero, the select (over
+the card's edge), the gig board and the log (`.lv-small-ladder`, phones only),
+plus two steps up the wedge band. The hidden (Sleepless) shortcuts run up the
+left edge. There's no bridge gap below 1000px (no room), so Hardware Mike's X is
+always the text effect there. To check a layout, in development run
+`MikeLevel.dev.fromHomes()` in the console while playing: it lists, for each
+home, the homes, gig cards and log entries a plain-jumping Mike can't reach
+(all empty = fine).
 
 **Mikes at home.** Every Mike you're not playing stands idle at his home spot
 (`home:` in `_data/mikes.yml`, a `data-spot` id on the page). Walk up to one:
@@ -238,7 +257,7 @@ and open http://localhost:4000.
 | `assets/css/site.css` | The site stylesheet: dark theme (plus the light one), header, footer, buttons, seams, inner pages. Fonts from Google Fonts: Big Shoulders Display, Chakra Petch, Schibsted Grotesk |
 | `assets/js/site.js` | The light/dark toggle in the header (every page) |
 | `assets/css/game.css`, `assets/js/game.js` | Home page: hero Mikes, the wipe, the full-screen select and the gig board (only loaded on the home page) |
-| `assets/css/level.css`, `assets/js/level.js` | Play mode: platforms, physics, talking and switching, skills, THE MACHINE, HUD, debug overlay (home page, desktop only) |
+| `assets/css/level.css`, `assets/js/level.js` | Play mode: platforms, physics, talking and switching, skills, THE MACHINE, HUD, touch buttons, debug overlay (home page, every screen size) |
 | `_data/mikes.yml` | The six Mikes: texts, stats, home spots and short stories |
 | `_data/machine.yml` | THE MACHINE, the seventh form in play mode once all six stories are heard |
 | `assets/img/shoegaze/` | Album covers shown on the shoegaze Mike's card |

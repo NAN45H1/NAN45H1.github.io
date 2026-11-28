@@ -9,7 +9,7 @@ game: true
   select → the gig board (projects as gig cards on a carousel) → the latest log entries.
   Everything is a normal link without the game; game.js adds the moving parts.
 
-  Play mode (level.js, desktop ≥ 1000px only): "Walk as …" turns the whole page into a
+  Play mode (level.js, every screen; touch buttons below 1000px): "Walk as …" turns the whole page into a
   platformer level. Anything with data-platform is something Mike can stand on:
     data-platform           solid: land from above, bump your head from below
     data-platform="oneway"  land from above, jump up through it, S or ↓ drops through
@@ -149,6 +149,8 @@ game: true
   <div class="seam seam-dark" aria-hidden="true" data-platform="oneway"></div>
   <div class="gigs-inner">
     <div class="lv-ladder is-shortcut lv-gig-hidden" data-clip aria-hidden="true">{% for i in (1..10) %}<i class="plat ledge is-hidden" data-platform="hidden"></i>{% endfor %}</div>
+    {% comment %} phones and tablets only: the climb up the right edge of the board {% endcomment %}
+    <div class="lv-ladder lv-small-ladder" data-clip aria-hidden="true">{% for i in (1..16) %}<i class="plat ledge" data-platform="oneway"></i>{% endfor %}</div>
     <div class="gig-head">
       <div class="bracket" data-platform="oneway" data-spot="gig-title" data-spot-x="0.4">
         <p class="micro on-slab">{{ gigs.size }} projects · {{ site.logs.size }} log entries</p>
@@ -201,6 +203,8 @@ game: true
 {% if latest.size > 0 %}
 <section class="index wrap-wide" id="latest" aria-labelledby="latest-title">
   <div class="lv-ladder is-shortcut lv-log-hidden" data-clip aria-hidden="true">{% for i in (1..8) %}<i class="plat ledge is-hidden" data-platform="hidden"></i>{% endfor %}</div>
+  {% comment %} phones and tablets only: the climb from the log up to the gig board {% endcomment %}
+  <div class="lv-ladder lv-small-ladder" data-clip aria-hidden="true">{% for i in (1..14) %}<i class="plat ledge" data-platform="oneway"></i>{% endfor %}</div>
   <div class="index-head">
     <h2 class="sec-title split" id="latest-title">Latest from the log</h2>
     <p class="more"><a class="btn" href="{{ '/log/' | relative_url }}" data-platform>Full log</a><a class="btn" href="{{ '/about/' | relative_url }}" data-platform data-spot="about">About me</a></p>

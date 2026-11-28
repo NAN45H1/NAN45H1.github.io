@@ -524,9 +524,20 @@ html { scroll-snap-type: y proximity; }
   .gig-head { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 760px) {
-  /* phones: plain scrolling, no snapping */
+/* Phones and tablets: plain scrolling, no snapping. The card is at least one screen tall and
+   grows with its content: no scroll box inside the page (play mode measures the page). */
+@media (max-width: 999px) {
   html { scroll-snap-type: none; }
+  .select, .mcard, .mcard-bezel { height: auto; }
+  .mcard-screen {
+    height: auto;
+    min-height: calc(100vh - var(--head) - 20px);
+    min-height: calc(100svh - var(--head) - 20px);
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 760px) {
   .hero { padding-top: 16px; padding-bottom: 24px; }
   .hero-name { font-size: 21vw; margin: auto 0; }
   .hero-bottom { margin-top: 0; }
@@ -535,18 +546,15 @@ html { scroll-snap-type: y proximity; }
   .mcard { --k: 18px; --n: 104px; --dt: 26px; --d: 8px; --s: 44px; }
   .mcard-bezel { padding: 6px; }
   .mcard-title { font-size: 0.78rem; letter-spacing: 0.1em; }
-  /* The card is at least one screen tall and grows with its content: no scroll box inside
-     the page. The faces sit right under the name, so switching Mike stays on one screen. */
-  .select, .mcard, .mcard-bezel { height: auto; }
+  /* one column; the faces sit right under the name, so switching Mike stays on one screen.
+     The bottom padding leaves room for "Walk as …" in the bottom notch. */
   .mcard-screen {
-    height: auto;
     min-height: calc(100vh - var(--head) - 12px);
     min-height: calc(100svh - var(--head) - 12px);
-    overflow: hidden;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "meta" "stage" "id" "strip" "panel" "stats";
     gap: 16px;
-    padding: calc(var(--dt) + 12px) 18px calc(var(--dt) + 22px);
+    padding: calc(var(--dt) + 12px) 18px calc(var(--dt) + 40px);
   }
   .mcard-stats { padding: 12px; }
   .mcard-arrow { width: 40px; }

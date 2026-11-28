@@ -1,5 +1,7 @@
-/* Play mode: the whole home page as a small platformer level. Desktop only (≥ 1000px).
+/* Play mode: the whole home page as a small platformer level, on every screen size.
    "Walk as …" on the character select starts it; Esc or the Exit button ends it.
+   Below 1000px (phones, tablets) the world is scaled down (U < 1: smaller Mike, lower
+   jumps, slower walk, same feel) and touch buttons appear at the bottom of the screen.
 
    - The platforms are page elements marked with data-platform (see index.html). Their top
      edges are read with getBoundingClientRect, in page coordinates, and rebuilt on load,
@@ -27,25 +29,41 @@
   var MACHINE = 'machine';
   var DEV = !!DATA.dev;
   var mqDesk = window.matchMedia('(min-width: 1000px)');
+  // touch buttons: phones and tablets, and any window too narrow for the desktop layout
+  var mqTouch = window.matchMedia('(pointer: coarse)');
+  function touchUI() { return mqTouch.matches || !mqDesk.matches; }
 
   /* ================= tuning: everything follows JUMP_HEIGHT ================= */
-  var JUMP_HEIGHT = 176;              // px. Mike's plain jump: 2× the old lane jump (88 px).
-  var G = 2300;                        // gravity, px/s²
+  // U scales the whole world: 1 on desktop; below 1000px the jump is SMALL_JUMP px and
+  // every other distance and speed shrinks with it (the timing stays the same).
+  var DESK_JUMP = 176;                 // px. Mike's plain jump on desktop.
+  var SMALL_JUMP = 132;                // px. On phones: about twice the height of the 64 px Mike.
+  var U = 1, SPRITE = 2;               // SPRITE: CSS px per sprite pixel (64 px Mike on phones, like the hero)
+  var JUMP_HEIGHT, G, JUMP_V, PLAIN_REACH, STAIR_W, BRIDGE_MAX, REVEAL_R, BODY_H, HALF_W, GLOW_R, TEXT_R, TEXT_DY;
   function vFor(h) { return Math.sqrt(2 * G * h); }
-  var JUMP_V = vFor(JUMP_HEIGHT);
-  var PLAIN_REACH = 0.95 * JUMP_HEIGHT; // anything higher needs a skill
   var BOOST = 2.5;                     // robotic: jump off the crouching robot
   var AMP = 2;                         // shoegaze: the next jump after Wall of Sound
   var LIFT = 3;                        // automation: the arm lifts this far
-  var STAIR_RISE = 0.55, STAIR_W = 64, STAIRS_T = 10; // print: 4 steps, 10 s
-  var BRIDGE_MAX = 400;                // hardware: longest bridge
-  var REVEAL_R = 400, REVEAL_T = 8;    // sleepless: radius and seconds
-  var BODY_H = 112, HALF_W = 14;       // Mike's collision box (feet at y)
-  var GLOW_R = 300;                    // walkable edges show within this distance of Mike
-  var TEXT_R = 200, TEXT_DY = 120;     // text effects: how far a line of text may be
+  var STAIR_RISE = 0.55, STAIRS_T = 10; // print: 4 steps, 10 s
+  var REVEAL_T = 8;                    // sleepless: seconds
   var ARM_UP = 0.15;                   // the arm rises out of / sinks into the platform
   var STEP = 1 / 60;
-  root.style.setProperty('--jh', JUMP_HEIGHT + 'px');
+  function tune() {
+    JUMP_HEIGHT = mqDesk.matches ? DESK_JUMP : SMALL_JUMP;
+    U = JUMP_HEIGHT / DESK_JUMP;
+    SPRITE = mqDesk.matches ? 2 : 1;
+    G = 2300 * U;                      // gravity, px/s²
+    JUMP_V = vFor(JUMP_HEIGHT);
+    PLAIN_REACH = 0.95 * JUMP_HEIGHT;  // anything higher needs a skill
+    STAIR_W = 64 * U;                  // print: width of a step
+    BRIDGE_MAX = 400 * U;              // hardware: longest bridge
+    REVEAL_R = 400 * U;                // sleepless: radius
+    BODY_H = 56 * SPRITE; HALF_W = 7 * SPRITE; // Mike's collision box (feet at y), the size he's drawn
+    GLOW_R = 300 * U;                  // walkable edges show within this distance of Mike
+    TEXT_R = 200 * U; TEXT_DY = 120 * U; // text effects: how far a line of text may be
+    root.style.setProperty('--jh', JUMP_HEIGHT + 'px');
+  }
+  tune();
   root.classList.add('has-level');
 
   var reduced = H.reduced();
@@ -64,7 +82,7 @@
   }
   function walkSpeed(f) {
     var st = f === MACHINE ? MC.stats : BY[f] && BY[f].stats, s = st ? st.speed : null;
-    return 226 + 8 * (s == null ? 5 : s);
+    return (226 + 8 * (s == null ? 5 : s)) * U;
   }
   function colorOf(f) { var i = info(f); return (i && i.color) || '#a78bfa'; }
   function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -107,13 +125,68 @@
   hudEl.setAttribute('role', 'region');
   hudEl.setAttribute('aria-label', 'Play mode');
   var keysEl = make('p', 'lv-keys', hudEl);
-  keysEl.textContent = '← → walk · Space jump · S or ↓ drop down · X skill · E talk / open · Esc exit';
   var hudRow = make('div', 'lv-hud-row', hudEl);
   var storiesEl = make('p', 'lv-count', hudRow);
   var exitBtn = make('button', 'lv-exit', hudRow);
   exitBtn.type = 'button';
-  exitBtn.textContent = 'Exit · Esc';
   exitBtn.addEventListener('click', function () { stop(); });
+  // the words follow the controls: keys on desktop, the buttons on touch screens
+  function hudWords() {
+    var t = touchUI();
+    hudEl.classList.toggle('is-touch', t);
+    keysEl.textContent = t ? '◀ ▶ walk · ▲ jump · ▼ drop down · X skill · E talk / open'
+      : '← → walk · Space jump · S or ↓ drop down · X skill · E talk / open · Esc exit';
+    exitBtn.textContent = t ? 'Exit' : 'Exit · Esc';
+  }
+
+  /* ================= touch buttons ================= */
+  // ◀ ▶ walk while held; ▲ jump, ▼ drop down, X skill, E talk / open on each tap.
+  // Several fingers at once work (hold ▶ and tap ▲). Screen readers use the keys instead.
+  var pad = make('div', 'lv-pad');
+  pad.hidden = true;
+  pad.setAttribute('aria-hidden', 'true');
+  var padMove = make('div', 'lv-pad-group', pad), padAct = make('div', 'lv-pad-group', pad);
+  function padBtn(group, label, act, cls) {
+    var b = make('button', 'lv-pad-btn' + (cls ? ' ' + cls : ''), group);
+    b.type = 'button';
+    b.tabIndex = -1;
+    b.textContent = label;
+    b.setAttribute('data-act', act);
+    return b;
+  }
+  padBtn(padMove, '◀', 'left');
+  padBtn(padMove, '▼', 'drop');
+  padBtn(padMove, '▶', 'right');
+  padBtn(padAct, 'X', 'skill');
+  padBtn(padAct, 'E', 'interact');
+  padBtn(padAct, '▲', 'jump', 'is-jump');
+  var held = {};                       // pointerId → 'left' | 'right'
+  function padDown(e) {
+    var b = e.target.closest && e.target.closest('[data-act]');
+    if (!b || !on) return;
+    e.preventDefault();
+    try { b.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+    b.classList.add('is-down');
+    var a = b.getAttribute('data-act');
+    if (a === 'left' || a === 'right') { held[e.pointerId] = a; keys[a] = true; }
+    else pressed[a] = true;
+  }
+  function padUp(e) {
+    var b = e.target.closest && e.target.closest('[data-act]');
+    if (b) b.classList.remove('is-down');
+    var a = held[e.pointerId];
+    if (!a) return;
+    delete held[e.pointerId];
+    keys[a] = Object.keys(held).some(function (id) { return held[id] === a; });
+  }
+  pad.addEventListener('pointerdown', padDown);
+  pad.addEventListener('pointerup', padUp);
+  pad.addEventListener('pointercancel', padUp);
+  pad.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  function padOff() {
+    held = {};
+    pad.querySelectorAll('.is-down').forEach(function (b) { b.classList.remove('is-down'); });
+  }
   function hud() {
     storiesEl.textContent = 'Stories ' + heardCount() + '/' + forms().length;
     storiesEl.classList.toggle('is-done', machineOpen());
@@ -184,7 +257,6 @@
   }
 
   function build() {
-    if (!mqDesk.matches) return;
     var sx = window.pageXOffset, sy = window.pageYOffset;
     var old = byEl;
     plats = []; byEl = new Map(); spots = {}; gaps = []; machineP = null;
@@ -204,8 +276,12 @@
       }
       if (b.right - b.left < 8) continue;
       var prev = old.get(el);
+      var kind = el.getAttribute('data-platform') || 'solid';
+      // phones and tablets: everything stacks close together in one column, so solid things
+      // would leave no head room; Mike jumps up through all of them instead
+      if (kind === 'solid' && !mqDesk.matches) kind = 'oneway';
       var p = {
-        el: el, kind: el.getAttribute('data-platform') || 'solid',
+        el: el, kind: kind,
         x1: b.left + sx, x2: b.right + sx, y: Math.round(b.top + sy), bottom: b.bottom + sy,
         skill: el.hasAttribute('data-skill'), link: linkOf(el),
         revealUntil: prev ? prev.revealUntil : 0
@@ -286,8 +362,9 @@
 
   /* ================= start and stop ================= */
   function start(f) {
-    if (!SPR || !mqDesk.matches) return;
+    if (!SPR) return;
     if (on) stop(true);
+    tune();
     heard = H.loadList('mike.heard');
     on = true;
     form = BY[f] || (f === MACHINE && machineOpen()) ? f : forms()[0];
@@ -295,14 +372,16 @@
     root.classList.add('level-on');
     canvas.hidden = false;
     hudEl.hidden = false;
-    keysEl.hidden = false;
+    hudWords();
+    pad.hidden = !touchUI();
+    keysEl.hidden = touchUI();   // touch: the buttons and the X / E labels over Mike say it
     H.castOff(true);
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     clock = 0;
     build();
     var s = startSpot(form);
     M = newMike(s ? s.x : 200, s ? s.p.y : 200);
-    if (!reduced && s) { M.y -= 90; M.vy = 0; M.dropIn = s.p; } else if (s) land(s.p);
+    if (!reduced && s) { M.y -= 90 * U; M.vy = 0; M.dropIn = s.p; } else if (s) land(s.p);
     M.facing = s && s.x > docW() / 2 ? -1 : 1;
     resetCompanions();
     hideHome = {};
@@ -310,7 +389,8 @@
     ctxAt = -1;
     hud();
     say({ kind: 'start', f: form, ax: M.x, ay: s ? s.p.y : M.y });
-    live.textContent = 'Play mode. You are ' + info(form).name + '. Arrow keys walk, Space jumps, S drops down, X uses the skill, E talks, Escape exits.';
+    live.textContent = 'Play mode. You are ' + info(form).name + '. Arrow keys walk, Space jumps, S drops down, X uses the skill, E talks, Escape exits.' +
+      (touchUI() ? ' On a touch screen, the buttons at the bottom do the same.' : '');
     loop();
   }
 
@@ -320,6 +400,8 @@
     root.classList.remove('level-on');
     canvas.hidden = true;
     hudEl.hidden = true;
+    pad.hidden = true;
+    padOff();
     promptE.hidden = promptX.hidden = true;
     closeBubble();
     H.castOff(false);
@@ -395,7 +477,7 @@
 
   function drop() {
     M.dropFrom = M.ground; M.dropT = 0.3;
-    M.ground = null; M.groundEl = null; M.vy = 60; M.jumpT = 0.2;
+    M.ground = null; M.groundEl = null; M.vy = 60 * U; M.jumpT = 0.2;
   }
 
   function step(dt) {
@@ -425,7 +507,7 @@
     } else if (pressed.jump && !busy && (M.ground || M.coyote > 0)) {
       firstMove();
       var g0 = M.ground, h = JUMP_HEIGHT, skill = !!(g0 && (g0.skill || g0.kind === 'hidden' || g0.dyn));
-      if (form === 'robotic' && bot.mode === 'crouch' && Math.abs(M.x - bot.x) < 50 && Math.abs(M.y - bot.y) < 6) {
+      if (form === 'robotic' && bot.mode === 'crouch' && Math.abs(M.x - bot.x) < 50 * U && Math.abs(M.y - bot.y) < 6) {
         h = BOOST * JUMP_HEIGHT; skill = true; bot.mode = 'spring'; bot.t = 0;
       } else if (M.ampT > 0) {
         h = AMP * JUMP_HEIGHT; skill = true; M.amp = true; M.ampT = 0;
@@ -449,7 +531,7 @@
     if (!M.ground) {
       if (M.coyote > 0) M.coyote -= dt;
       var prevY = M.y, prevHead = M.y - BODY_H;
-      M.vy = Math.min(1500, M.vy + G * dt);
+      M.vy = Math.min(1500 * U, M.vy + G * dt);
       M.y += M.vy * dt;
       M.jumpT += dt;
       var all = plats.concat(dyn, bridgeList());
@@ -495,8 +577,8 @@
   // Walking off the edge of the gig board turns its page.
   function gigEdge(dir) {
     if (!dir || !view || M.turnCool > 0 || M.y < view.y1 - 10 || M.y > view.y2 + 30) return;
-    if (dir > 0 && M.x > view.x2 - 6 && H.page() < H.pages() - 1) turnPage(1, view.x1 + 30);
-    else if (dir < 0 && M.x < view.x1 + 6 && H.page() > 0) turnPage(-1, view.x2 - 30);
+    if (dir > 0 && M.x > view.x2 - 6 && H.page() < H.pages() - 1) turnPage(1, view.x1 + 30 * U);
+    else if (dir < 0 && M.x < view.x1 + 6 && H.page() > 0) turnPage(-1, view.x2 - 30 * U);
   }
   function turnPage(d, nx) {
     H.goPage(H.page() + d);
@@ -543,7 +625,7 @@
     var best = null, bd = 1e9;
     idleMikes().forEach(function (o) {
       var dx = Math.abs(M.x - o.x), dy = Math.abs(M.y - o.y);
-      if (dx < 72 && dy < 50 && dx < bd) { best = o; bd = dx; }
+      if (dx < 72 * U && dy < 50 * U && dx < bd) { best = o; bd = dx; }
     });
     return best;
   }
@@ -647,8 +729,8 @@
   function gapCtx() {
     for (var i = 0; i < gaps.length; i++) {
       var g = gaps[i];
-      if (bridges.has(g.el) || Math.abs(M.y - g.y) > 14) continue;
-      if ((Math.abs(M.x - g.x1) < 64 && M.facing > 0) || (Math.abs(M.x - g.x2) < 64 && M.facing < 0)) return { kind: 'move', as: 'hardware', gap: g, label: MOVE_LABEL.hardware };
+      if (bridges.has(g.el) || Math.abs(M.y - g.y) > 14 * U) continue;
+      if ((Math.abs(M.x - g.x1) < 64 * U && M.facing > 0) || (Math.abs(M.x - g.x2) < 64 * U && M.facing < 0)) return { kind: 'move', as: 'hardware', gap: g, label: MOVE_LABEL.hardware };
     }
     return null;
   }
@@ -658,7 +740,7 @@
   }
   function targetCtx(as) {
     if (!MAX_RISE[as]) return null;
-    var maxRise = MAX_RISE[as] * JUMP_HEIGHT - 8, rx = REACH_X[as], g0 = M.ground, v = walkSpeed(form), best = null, bs = 1e9;
+    var maxRise = MAX_RISE[as] * JUMP_HEIGHT - 8, rx = REACH_X[as] * U, g0 = M.ground, v = walkSpeed(form), best = null, bs = 1e9;
     plats.forEach(function (p) {
       if (p.kind === 'hidden') return;
       var rise = M.y - p.y, dx = gapX(M.x, p);
@@ -744,7 +826,7 @@
       live.textContent = 'Bridge built.';
     } else if (as === 'robotic') {
       bot.mode = 'crouch';
-      bot.x = clamp(M.x + M.facing * 36, HALF_W, docW() - HALF_W);
+      bot.x = clamp(M.x + M.facing * 36 * U, HALF_W, docW() - HALF_W);
       bot.y = M.y;
       bot.facing = M.facing;
       bot.until = clock + 6;
@@ -754,16 +836,16 @@
       if (gapX(M.x, t) === 0) d = M.facing;
       M.facing = d;
       // a stepped block: each step runs to the far end, so a running jump always lands on the next one
-      var far = d > 0 ? M.x + 20 + 4 * STAIR_W : M.x - 20 - 4 * STAIR_W;
+      var far = d > 0 ? M.x + 20 * U + 4 * STAIR_W : M.x - 20 * U - 4 * STAIR_W;
       for (var i = 0; i < 4; i++) {
-        var near = d > 0 ? M.x + 20 + i * STAIR_W : M.x - 20 - i * STAIR_W;
+        var near = d > 0 ? M.x + 20 * U + i * STAIR_W : M.x - 20 * U - i * STAIR_W;
         dyn.push({ dyn: true, step: true, kind: 'oneway', skill: true, x1: Math.min(near, far), x2: Math.max(near, far), y: Math.round(M.y - (i + 1) * STAIR_RISE * JUMP_HEIGHT), bottom: M.y, base: M.y,
           born: clock + (reduced ? 0 : 0.12 + i * 0.16), until: clock + STAIRS_T, i: i });
       }
       live.textContent = 'Printed four steps. They last ten seconds.';
     } else if (as === 'automation') {
       var p = c.target;
-      carry = { t: 0, fx: M.x, fy: M.y, p: p, tx: clamp(M.x, p.x1 + 18, p.x2 - 18), ty: p.y };
+      carry = { t: 0, fx: M.x, fy: M.y, p: p, tx: clamp(M.x, p.x1 + 18 * U, p.x2 - 18 * U), ty: p.y };
       M.abilityT = 0;
       live.textContent = 'The arm lifts him up.';
     } else if (as === 'sleepless') {
@@ -785,7 +867,7 @@
     if (t < GRAB) { arm.frame = t < GRAB / 2 ? 1 : 2; M.anim = 'idle'; M.frame = 0; return; }
     var u = reduced ? 1 : Math.min(1, (t - GRAB) / LIFT_T), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
     M.x = C.fx + (C.tx - C.fx) * e;
-    M.y = C.fy + (C.ty - C.fy) * e - Math.sin(Math.PI * u) * 30;
+    M.y = C.fy + (C.ty - C.fy) * e - Math.sin(Math.PI * u) * 30 * U;
     M.anim = 'jump'; M.frame = u < 0.7 ? 2 : 3;
     arm.frame = 1;
     if (u >= 1) {
@@ -968,7 +1050,9 @@
   function camera(dt) {
     var vh = window.innerHeight, head = H.headH(), sy = window.pageYOffset, maxY = Math.max(0, docH() - vh);
     var target = sy;
-    var top = sy + head + (vh - head) * 0.3, bot = sy + head + (vh - head) * 0.72;
+    // touch: the buttons cover the bottom, and Mike stays a bit lower so his bubble fits above him
+    var touch = !pad.hidden, room = vh - head - (touch ? pad.offsetHeight : 0);
+    var top = sy + head + room * (touch ? 0.42 : 0.3), bot = sy + head + room * (touch ? 0.78 : 0.72);
     var cy = M.y - BODY_H * 0.55;
     if (cy < top) target = sy - (top - cy);
     else if (cy > bot) target = sy + (cy - bot);
@@ -982,7 +1066,7 @@
   /* ================= drawing ================= */
   function sizeCanvas() {
     DPR = window.devicePixelRatio || 1;
-    k = Math.max(1, Math.round(2 * DPR));
+    k = Math.max(1, Math.round(SPRITE * DPR));
     S = k / DPR;
     var w = Math.round(window.innerWidth * DPR), h = Math.round(window.innerHeight * DPR);
     if (canvas.width !== w || canvas.height !== h) {
@@ -1175,13 +1259,13 @@
     g.strokeStyle = '#8da2f7';
     g.lineWidth = 2;
     for (var i = 0; i < 3; i++) {
-      var r = 30 + ((clock * 90 + i * 30) % 90);
-      g.globalAlpha = 1 - r / 120;
+      var q = (clock * 90 + i * 30) % 90, r = (30 + q) * U;
+      g.globalAlpha = 1 - (30 + q) / 120;
       g.beginPath();
-      g.arc(M.x, M.y - 50, r, -0.8, 0.8);
+      g.arc(M.x, M.y - 50 * U, r, -0.8, 0.8);
       g.stroke();
       g.beginPath();
-      g.arc(M.x, M.y - 50, r, Math.PI - 0.8, Math.PI + 0.8);
+      g.arc(M.x, M.y - 50 * U, r, Math.PI - 0.8, Math.PI + 0.8);
       g.stroke();
     }
     g.globalAlpha = 1;
@@ -1189,10 +1273,16 @@
 
   /* ---------- labels: E above whoever you talk to, X above Mike, the bubble ---------- */
   var ctxCache = null, ctxAt = -1;
-  function placeAt(el, x, y) {
+  // below: where it may go instead (under the feet) when there's no room above
+  function placeAt(el, x, y, below) {
     var w = el.offsetWidth, h = el.offsetHeight;
     var left = clamp(x - w / 2, window.pageXOffset + 8, window.pageXOffset + window.innerWidth - w - 24);
-    var top = Math.max(y - h, window.pageYOffset + H.headH() + 8);   // never under the header
+    // never under the header (nor, on touch screens, under the HUD just below it)
+    var hudH = hudEl.classList.contains('is-touch') ? hudRow.offsetHeight + 8 : 0;
+    var minTop = window.pageYOffset + H.headH() + 8 + hudH;
+    var flip = below != null && y - h < minTop;
+    var top = flip ? below : Math.max(y - h, minTop);
+    el.classList.toggle('is-below', flip);
     el.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
   }
   function placeLabels() {
@@ -1217,13 +1307,13 @@
     // the bubble
     if (bubbleState) {
       var st = bubbleState;
-      var far = Math.abs(M.x - st.ax) > 150 || Math.abs(M.y - st.ay) > 110;
+      var far = Math.abs(M.x - st.ax) > 150 * U || Math.abs(M.y - st.ay) > 110 * U;
       if (st.kind === 'start' && !M.ground && !M.moved) far = false; // still dropping in
-      if (st.kind === 'note') far = clock > st.until || Math.abs(M.x - st.ax) > 220;
+      if (st.kind === 'note') far = clock > st.until || Math.abs(M.x - st.ax) > 220 * U;
       if (far) { closeBubble(); return; }
-      var bx = st.kind === 'talk' ? st.ax : M.x;
-      var by = (st.kind === 'talk' ? st.ay : M.y) - 58 * S - (eText && st.kind !== 'talk' ? 70 : 34) - (c && st.kind !== 'talk' ? 30 : 0);
-      placeAt(bubble, bx, by);
+      var bx = st.kind === 'talk' ? st.ax : M.x, feet = st.kind === 'talk' ? st.ay : M.y;
+      var by = feet - 58 * S - (eText && st.kind !== 'talk' ? 70 : 34) - (c && st.kind !== 'talk' ? 30 : 0);
+      placeAt(bubble, bx, by, feet + 18);
     }
   }
 
@@ -1266,7 +1356,7 @@
 
   // can a plain jump (or a walk or fall) get from a to b?
   function canGo(a, b, vx, nodes) {
-    var rise = a.y - b.y, gap = ivDist(a, b), v = vx || 226 + 8 * 2;
+    var rise = a.y - b.y, gap = ivDist(a, b), v = vx || (226 + 8 * 2) * U;
     if (rise > 0) {
       if (rise > 0.97 * JUMP_HEIGHT) return false;
       var t = (JUMP_V + Math.sqrt(JUMP_V * JUMP_V - 2 * G * rise)) / G;
@@ -1376,8 +1466,11 @@
   window.addEventListener('blur', function () { keys.left = keys.right = keys.down = false; });
 
   /* ================= layout changes ================= */
-  window.addEventListener('resize', function () { if (!mqDesk.matches) { stop(); return; } if (on) rebuildSoon(); });
-  mqDesk.addEventListener && mqDesk.addEventListener('change', function (e) { if (!e.matches) stop(); });
+  // (on phones the address bar showing and hiding resizes the window: just measure again)
+  window.addEventListener('resize', function () { if (on) rebuildSoon(); });
+  // across 1000px the layout and the scale of the world change: end the run
+  mqDesk.addEventListener && mqDesk.addEventListener('change', function () { stop(); });
+  mqTouch.addEventListener && mqTouch.addEventListener('change', function () { if (on) { hudWords(); pad.hidden = !touchUI(); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (on) build(); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (on) rebuildSoon(); textEls = []; }).observe(document.getElementById('content') || document.body);
   H.onPageScroll(function () { if (on && !M.freeze) rebuildSoon(120); });
@@ -1395,6 +1488,22 @@
     // for tuning by hand from the console: MikeLevel.dev.check(), .tp(x, y), .state()
     window.MikeLevel.dev = {
       check: check,
+      // from each home: what a plain-jumping Mike can't reach (homes, gig cards, log entries)
+      fromHomes: function () {
+        build();
+        var must = plats.filter(function (p) {
+          return (p.el.classList.contains('gig-link') || p.el.classList.contains('entry') || p === machineP) && p.kind !== 'hidden';
+        });
+        forms().forEach(function (f) { var s = homeOf(f); if (s) must.push(s.p); });
+        var out = {};
+        forms().forEach(function (f) {
+          var s = homeOf(f);
+          if (!s) { out[f] = 'NO HOME'; return; }
+          var r = reachability(s.p);
+          out[f] = must.filter(function (p) { return !r.seen.has(p); }).map(describe);
+        });
+        return out;
+      },
       build: build,
       state: function () { return M; },
       plats: function () { return plats; },
