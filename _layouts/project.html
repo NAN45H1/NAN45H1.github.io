@@ -1,0 +1,46 @@
+---
+layout: default
+---
+{% assign entries = site.logs | where: "project", page.slug | sort: "date" | reverse %}
+<article class="project">
+  <header class="project-hero">
+    <div class="wrap-wide">
+      <p class="back"><a href="{{ '/' | relative_url }}#gigs">All projects</a></p>
+      <p class="micro project-kicker">{% include part.html project=page %} · {% include status.html status=page.status %}</p>
+      <h1 class="split">{{ page.title }}</h1>
+      {% if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif %}
+    </div>
+  </header>
+  <div class="seam" aria-hidden="true"></div>
+
+  <div class="project-body wrap-wide">
+    <aside class="project-side">
+      <dl class="meta">
+        <div><dt>Status</dt><dd>{% include status.html status=page.status %}</dd></div>
+        <div><dt>Dates</dt><dd>{{ page.started }} – {% if page.finished %}{{ page.finished }}{% else %}now{% endif %}</dd></div>
+        {% if page.role %}<div><dt>My part</dt><dd>{{ page.role }}</dd></div>{% endif %}
+        {% if page.parts.size > 0 %}<div><dt>Parts &amp; tools</dt><dd>{{ page.parts | join: ", " }}</dd></div>{% endif %}
+        {% if page.tags.size > 0 %}<div><dt>Tags</dt><dd>{% include tags.html tags=page.tags %}</dd></div>{% endif %}
+        <div><dt>Log</dt><dd>{{ entries.size }} {% if entries.size == 1 %}entry{% else %}entries{% endif %}</dd></div>
+      </dl>
+      {% if page.cover %}
+        <img class="cover" src="{{ page.cover | relative_url }}" alt="{{ page.title }}">
+      {% endif %}
+    </aside>
+
+    <div class="project-main">
+      <section class="prose">
+        {{ content }}
+      </section>
+
+      <section class="progress">
+        <h2 class="sec-title">Progress log <span class="count">{{ entries.size }}</span></h2>
+        {% if entries.size > 0 %}
+          {% include timeline.html entries=entries %}
+        {% else %}
+          <p class="muted">No log entries yet.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,8 @@
+{% assign p = include.project %}
+<li class="prow">
+  <a class="prow-link" href="{{ p.url | relative_url }}">
+    <span class="prow-title">{{ p.title }}</span>
+    {% include status.html status=p.status %}
+    <span class="prow-sum">{{ p.summary }}</span>
+  </a>
+</li>

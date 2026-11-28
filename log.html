@@ -1,0 +1,16 @@
+---
+layout: default
+title: Log
+permalink: /log/
+---
+<h1 class="split">Log</h1>
+<p class="lede">Every update from every project, newest first.</p>
+
+{% assign entries = site.logs | sort: "date" | reverse %}
+{% if entries.size > 0 %}
+  <div class="log-all">
+    {% include timeline.html entries=entries show_project=true %}
+  </div>
+{% else %}
+  <p class="muted">No entries yet.</p>
+{% endif %}

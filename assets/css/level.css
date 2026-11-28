@@ -1,0 +1,218 @@
+/* ==========================================================
+   Play mode (level.js): the home page as a small platformer.
+   Desktop only (≥ 1000px); below that none of this exists and the
+   page is the normal page.
+
+   The extra platforms (.plat) are invisible page elements, only
+   there so their positions can be measured: they are never drawn.
+   In play mode the canvas draws every walkable top edge near Mike
+   as a thin glowing line in his colour.
+   --jh (Mike's jump height) is set by level.js from JUMP_HEIGHT, so
+   every step here is a fraction of it: a normal climb is at most
+   0.62 × --jh per step, well under the 0.8 × --jh limit.
+   ========================================================== */
+
+:root { --rail: 96px; }
+
+/* nothing of the level until level.js runs, and never below 1000px */
+.plat, .lv-ladder, .lv-rail, .lv-gap, .lv-spot, .lv-only { display: none; }
+
+@media (max-width: 999px) {
+  #press-start { display: none; }
+  .sel-mike { cursor: default; }
+}
+
+@media (min-width: 1000px) {
+  html.has-level .plat,
+  html.has-level .lv-rail,
+  html.has-level .lv-gap,
+  html.has-level .lv-spot { display: block; }
+  html.has-level .lv-only { display: inline; }
+  html.has-level .lv-ladder { display: flex; }
+
+  /* measured, never seen */
+  .plat, .lv-gap, .lv-spot { visibility: hidden; pointer-events: none; }
+  .ledge { width: 84px; height: 10px; flex-shrink: 0; }
+  .ledge.is-hidden { width: 64px; }
+  .bracket-arm { width: 40px; height: 22px; flex-shrink: 0; }
+
+  /* ---------- ladders: steps from the bottom up, every 0.62 × jump height, zig-zag ---------- */
+  .lv-ladder {
+    position: absolute;
+    z-index: 2;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: calc(var(--jh) * 0.62 - 10px);
+    padding-bottom: calc(var(--jh) * 0.62 - 10px);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .lv-ladder > :nth-child(even) { align-self: flex-end; }
+  /* the hidden shortcuts (Sleepless Mike): fewer, taller steps, straight up */
+  .lv-ladder.is-shortcut { gap: calc(var(--jh) * 0.76 - 10px); padding-bottom: calc(var(--jh) * 0.76 - 10px); align-items: center; }
+  .lv-ladder.is-shortcut > * { align-self: center; }
+
+  /* hero: the climb in the right margin, the hidden shortcut on the left */
+  .hero > .lv-hero-ladder { position: absolute; z-index: 3; right: max(8px, calc(var(--nr, 20%) - 152px)); width: 132px; top: calc(var(--l1, 30%) + 8px); bottom: 0; }
+  .hero > .lv-hero-hidden { position: absolute; z-index: 3; left: max(84px, calc(var(--nl, 20%) - 92px)); width: 72px; top: calc(var(--l1, 30%) + 8px); bottom: 0; }
+
+  /* between the hero and the select */
+  .wedge-band > .plat { position: absolute; z-index: 2; }
+  .lv-wedge-a { right: 24%; bottom: 40px; }
+  .lv-wedge-b { display: none !important; }
+
+  /* select: rails beside the full-screen card */
+  html.has-level .select { padding-left: var(--rail); padding-right: var(--rail); }
+  .lv-rail { position: absolute; top: 0; bottom: 0; width: var(--rail); }
+  .lv-rail-l { left: 0; }
+  .lv-rail-r { right: 0; }
+  .lv-rail-r .lv-ladder { left: 4px; right: 4px; top: 0; bottom: 0; }
+  .lv-rail-l .lv-ladder { left: 4px; right: 4px; top: 30px; bottom: 0; }
+
+  /* gig board: the cards climb on their own lines; a floor under them */
+  html.has-level .gig-track { padding-bottom: var(--floor-gap, 56px); }
+  html.has-level .gigs-inner { position: relative; padding-bottom: 40px; }
+  html.has-level .gig-head { position: relative; grid-template-columns: auto minmax(0, 34rem); --gapw: clamp(320px, 26vw, 390px); }
+  html.has-level .bracket { position: relative; }
+  .lv-head-ladder { left: 100%; width: 64px; top: 8px; bottom: -96px; gap: calc(var(--jh) * 0.62 - 22px); padding-bottom: calc(var(--jh) * 0.62 - 22px); }
+  /* the broken trace Hardware Mike bridges, and the ledge at its far end */
+  .lv-gap { position: absolute; left: 100%; top: -5px; width: var(--gapw); height: 10px; }
+  .lv-gap-end { position: absolute; left: calc(100% + var(--gapw)); top: 0; }
+  .lv-gig-floor { width: 100%; height: 4px; }
+  .gigs-inner > .lv-gig-hidden { left: 4px; width: calc(var(--gutter) - 8px); top: 0; bottom: 40px; }
+  .lv-gig-hidden > .ledge, .lv-log-hidden > .ledge { width: 100%; }
+
+  /* latest: a hidden shortcut up the right gutter, Sleepless Mike's home on the timeline */
+  html.has-level .index { position: relative; }
+  .index > .lv-log-hidden { right: 4px; width: calc(var(--gutter) - 8px); top: -40px; bottom: 0; }
+  .lv-timeline { position: relative; }
+  .lv-spot { position: absolute; right: 12%; top: 45%; width: 2px; height: 2px; }
+}
+
+/* ---------- play mode ---------- */
+
+html.level-on { scroll-snap-type: none !important; scroll-behavior: auto !important; }
+.lv-canvas { position: fixed; left: 0; top: 0; z-index: 35; pointer-events: none; image-rendering: pixelated; }
+.lv-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 36; pointer-events: none; }
+
+/* "E: TALK", "X: BOOST" above Mike */
+.lv-prompt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 3px 10px 3px 8px;
+  font: 700 0.78rem/1.3 var(--label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #0a0812;
+  background: #ede9fe;
+  box-shadow: 0 0 0 2px #0a0812;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+.lv-prompt[hidden] { display: none; }
+
+/* pixel speech bubble */
+.lv-bubble {
+  --bc: #a78bfa;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: 320px;
+  padding: 12px 14px 10px;
+  color: #ede9fe;
+  background: #0a0812;
+  font: 400 0.95rem/1.45 var(--text);
+  box-shadow: 0 0 0 3px var(--bc), 0 0 0 6px #0a0812, 8px 8px 0 6px rgba(10, 8, 18, 0.45);
+}
+.lv-bubble::after { /* the tail, in pixel steps */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -15px;
+  width: 18px;
+  height: 12px;
+  margin-left: -9px;
+  background: var(--bc);
+  clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 25%, 75% 50%, 50% 50%, 50% 100%, 25% 100%, 25% 50%, 0 50%);
+}
+.lv-bubble[hidden] { display: none; }
+.lv-bubble-name { display: block; margin-bottom: 4px; font: 900 1.25rem/1 var(--display); text-transform: uppercase; color: var(--bc); }
+.lv-bubble-text { margin: 0; text-wrap: pretty; }
+.lv-bubble-text .album { font-weight: 700; }
+.lv-bubble-act { display: inline-block; margin-top: 8px; padding: 2px 8px; font: 700 0.74rem/1.3 var(--label); letter-spacing: 0.08em; text-transform: uppercase; color: #0a0812; background: var(--bc); }
+
+/* HUD: one compact bar in the bottom-left corner, the keys hint above it until you move */
+.lv-hud {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 45;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  pointer-events: none;
+}
+.lv-hud[hidden] { display: none; }
+.lv-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: #0a0812;
+  box-shadow: inset 0 0 0 2px #a78bfa;
+}
+.lv-count {
+  margin: 0;
+  padding: 4px 10px;
+  font: 700 0.76rem/1.3 var(--label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: #ede9fe;
+}
+.lv-count.is-done { color: #0a0812; background: #c4b5fd; }
+.lv-exit {
+  pointer-events: auto;
+  margin: 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 0;
+  font: 700 0.76rem/1.3 var(--label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #0a0812;
+  background: #a78bfa;
+  cursor: pointer;
+}
+.lv-exit:hover { background: #ede9fe; }
+.lv-exit:focus-visible { outline: 2px solid #ede9fe; outline-offset: 2px; }
+.lv-keys {
+  margin: 0;
+  max-width: 34rem;
+  padding: 6px 10px;
+  font: 500 0.74rem/1.5 var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ede9fe;
+  background: #0a0812;
+  box-shadow: inset 0 0 0 1px #a78bfa;
+}
+.lv-keys[hidden] { display: none; }
+
+/* text effects: a visual copy over the real text, which only goes invisible meanwhile */
+.lv-src-hidden { visibility: hidden !important; }
+.lv-textfx { position: absolute; z-index: 34; pointer-events: none; }
+.lv-textfx span { position: absolute; display: block; white-space: pre; }
+.lv-line, .lv-strip, .lv-feed, .lv-feed > div { position: absolute; }
+.lv-strip, .lv-feed > div { inset: 0; }
+.lv-hl { outline: 3px solid var(--hl, #a78bfa) !important; outline-offset: 4px; }
+/* Automation Mike: the line runs on a conveyor belt and back */
+.lv-line.lv-conveyor { animation: lv-conveyor 0.6s cubic-bezier(0.45, 0, 0.55, 1); }
+@keyframes lv-conveyor { 50% { transform: translateX(40px); } }
+@media (prefers-reduced-motion: reduce) { .lv-line.lv-conveyor { animation: none; } }
+
+/* portraits: a check once that Mike's story was heard */
+.portrait .badge { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; display: none; }
+.portrait[data-heard="true"] .badge-story { display: block; background: #ede9fe; clip-path: polygon(0 55%, 18% 37%, 40% 58%, 82% 12%, 100% 30%, 40% 92%); }

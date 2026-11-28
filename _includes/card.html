@@ -1,0 +1,12 @@
+{% assign p = include.project %}
+<a class="card" href="{{ p.url | relative_url }}">
+  {% if p.cover %}<img class="card-cover" src="{{ p.cover | relative_url }}" alt="" loading="lazy">{% endif %}
+  <div class="card-body">
+    <div class="card-top">
+      <h3>{{ p.title }}</h3>
+      {% include status.html status=p.status %}
+    </div>
+    <p>{{ p.summary }}</p>
+    {% if p.tags.size > 0 %}{% include tags.html tags=p.tags %}{% endif %}
+  </div>
+</a>

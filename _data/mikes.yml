@@ -1,0 +1,85 @@
+# The six playable Mikes on the home page ("SELECT YOUR MIKE").
+# Edit the text freely. Order here = order in the selector.
+# id must match a form in assets/sprites/sprites.json. Stats are 0-10.
+# speed also sets how fast that Mike walks on the home page.
+#
+# Play mode (the home page as a platformer, desktop only):
+#   home          the data-spot id where this Mike stands when he isn't the one you play
+#   short_origin  the story in his speech bubble, max ~160 characters (origin is the full one)
+# Hear all six stories in play mode and THE MACHINE joins as a seventh form (_data/machine.yml).
+- id: hardware
+  name: "Hardware Mike"
+  color: "#a78bfa"
+  ability: "Solder Strike"
+  ability_text: "Fuses broken circuits mid-fight."
+  style: "Close range, hot-iron jabs and spark spray."
+  stats: { power: 8, speed: 5, range: 2, brain: 7, sleep: 4 }
+  origin: "My grandpa is an electrical engineer who fixed broken TVs, radios and electronics for a living. I grew up helping him, and I've loved electronics since before I was born."
+  short_origin: "Grandpa fixed TVs and radios for a living. I grew up helping him and have loved electronics since before I was born."
+  home: nguyen
+
+- id: robotic
+  name: "Robotic Mike"
+  color: "#8b5cf6"
+  ability: "Mirror Link"
+  ability_text: "Every move he makes, his robot copies a beat later."
+  style: "Never touches the enemy, fights through teleop."
+  stats: { power: 5, speed: 6, range: 10, brain: 8, sleep: 4 }
+  origin: "Started in the Vat Ly+ club in high school, messing around with Arduino. Now one of AROC's most active members, part of the inner circle."
+  short_origin: "Started with Arduino in the Vat Ly+ club in high school. Now one of AROC's most active members, part of the inner circle."
+  home: duc-manh
+
+- id: print
+  name: "3D Print Mike"
+  color: "#6d5ff0"
+  ability: "Slicer"
+  ability_text: "Cuts any enemy into 0.2 mm layers before they can react."
+  style: "Precise horizontal slashes, one layer at a time. Supports not included."
+  stats: { power: 7, speed: 2, range: 4, brain: 8, sleep: 3 }
+  origin: "I love 3D printing. After running the 3D printing station at Junction, I became a master of slicing. I can slice an STL file in my head."
+  short_origin: "Ran the 3D printing station at Junction and became a master of slicing. I can slice an STL file in my head."
+  home: select-top
+
+- id: automation
+  name: "Automation Mike"
+  color: "#4f6bed"
+  ability: "Set & Forget"
+  ability_text: "His industrial arm fights on a pre-programmed loop."
+  style: "Hands-off, sips coffee while the arm hits with perfect repeatability."
+  stats: { power: 6, speed: 3, range: 7, brain: 9, sleep: 7 }
+  origin: "One of the most active DSD fuksis in the AS guild, and automation is part of my program. The plan: build a robot hand to do my homework in my free time. (I have never had free time.)"
+  short_origin: "One of the most active DSD fuksis in the AS guild. The plan: a robot hand that does my homework in my free time. (I have never had free time.)"
+  home: gig-title
+
+- id: sleepless
+  name: "Sleepless Mike"
+  color: "#3b5bdb"
+  ability: "3AM Doomscroll"
+  ability_text: "Infinite scroll stuns everyone nearby, including himself."
+  style: "Never sleeps, never blinks, wins by outlasting you."
+  stats: { power: 4, speed: 7, range: 6, brain: 5, sleep: 0 }
+  origin: "I cannot control my sleep schedule. Doomscrolling: maxed out."
+  short_origin: "I cannot control my sleep schedule. Doomscrolling: maxed out."
+  home: log
+
+- id: shoegaze
+  name: "Shoegaze Mike"
+  color: "#2547a8"
+  ability: "Wall of Sound"
+  ability_text: "Reverb so thick it knocks enemies flat."
+  style: "Eyes on the pedals, never looks at the enemy."
+  stats: { power: 6, speed: 4, range: 8, brain: 6, sleep: 5 }
+  origin: "I love shoegaze, both ways: looking at my shoes and listening to the genre. Peak albums: Loveless, To See the Next Part of the Dream, Another Sunny Day, and a lot more."
+  short_origin: "I love shoegaze, both ways: looking at my shoes and listening to the genre. Peak: Loveless, To See the Next Part of the Dream, Another Sunny Day."
+  home: about
+  # Album titles found in the origin text get this colour, and the covers show under it.
+  albums:
+    - title: "Loveless"
+      cover: /assets/img/shoegaze/loveless.jpg
+      color: "#ff5c74"
+    - title: "To See the Next Part of the Dream"
+      cover: /assets/img/shoegaze/to-see-the-next-part-of-the-dream.jpg
+      color: "#5cc6ff"
+    - title: "Another Sunny Day"
+      cover: /assets/img/shoegaze/another-sunny-day.jpg
+      color: "#ffd23f"

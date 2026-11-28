@@ -1,0 +1,17 @@
+{% assign l = site.links %}
+<footer class="site-foot">
+  <div class="seam" aria-hidden="true" data-platform></div>
+  <div class="foot-inner">
+    <div class="foot-id">
+      <p class="foot-name">{{ site.title }}</p>
+      <p class="micro">Build {{ site.time | date: "%Y.%m.%d" }} · Jekyll · Aalto University</p>
+    </div>
+    <ul class="foot-links">
+      <li>{% include ext-link.html url=l.linkedin label="LinkedIn" %}</li>
+      <li>{% include ext-link.html url=l.github label="GitHub" %}</li>
+      <li>{% include ext-link.html url=l.cv label="Resume" %}</li>
+      <li>{% include ext-link.html url=l.email label="Contact" mailto=true %}</li>
+    </ul>
+    <p class="micro foot-copy">© {{ site.time | date: "%Y" }} {{ site.title }}</p>
+  </div>
+</footer>

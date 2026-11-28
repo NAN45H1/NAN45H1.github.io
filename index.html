@@ -1,0 +1,225 @@
+---
+layout: default
+title: Home
+game: true
+---
+{% comment %}
+  Home page, Edgerunners-style layout in the user's own purple/blue colours:
+  full-bleed hero (all six Mikes on the name) → wipe into the full-screen character
+  select → the gig board (projects as gig cards on a carousel) → the latest log entries.
+  Everything is a normal link without the game; game.js adds the moving parts.
+
+  Play mode (level.js, desktop ≥ 1000px only): "Walk as …" turns the whole page into a
+  platformer level. Anything with data-platform is something Mike can stand on:
+    data-platform           solid: land from above, bump your head from below
+    data-platform="oneway"  land from above, jump up through it, S or ↓ drops through
+    data-platform="hidden"  only there while Sleepless Mike's skill reveals it
+  data-spot = a home spot (home: in _data/mikes.yml), data-spot-x = where along the platform;
+  data-machine = where THE MACHINE stands. data-gap = a broken trace Hardware Mike can
+  bridge (data-skill marks the ledge at its far end). data-clip = platforms inside only
+  count where they're visible. The extra platform elements (.plat) are never drawn: in play
+  mode the canvas draws walkable edges near Mike as thin lines.
+  Mike texts: _data/mikes.yml. Projects and logs: Liquid, nothing hard-coded.
+{% endcomment %}
+
+{% comment %} Projects by part number: started date, then file name (same as _includes/part.html) {% endcomment %}
+{% assign keys = "" | split: "" %}
+{% for p in site.projects %}{% assign k = p.started | append: "|" | append: p.slug %}{% assign keys = keys | push: k %}{% endfor %}
+{% assign keys = keys | sort %}
+{% assign by_part = "" | split: "" %}
+{% for k in keys %}{% assign s = k | split: "|" | last %}{% assign pp = site.projects | where: "slug", s | first %}{% assign by_part = by_part | push: pp %}{% endfor %}
+{% assign projects = by_part | reverse %}
+{% assign active = projects | where: "status", "in-progress" %}
+{% assign done = projects | where: "status", "finished" %}
+{% assign gigs = active | concat: done %}
+{% assign latest = site.logs | sort: "date" | reverse %}
+{% assign mikes = site.data.mikes %}
+{% assign m0 = mikes | first %}
+
+<section class="hero" id="hero" aria-labelledby="hero-name">
+  <canvas class="hero-cast" id="hero-cast" aria-hidden="true"></canvas>
+  <div class="hero-top">
+    <p class="micro">Build log · v{{ site.time | date: "%Y.%m" }} · Digital Systems and Design, Aalto University</p>
+  </div>
+  <h1 class="hero-name split" id="hero-name">
+    <span class="hero-line" data-platform data-top="glyph" data-spot="duc-manh" data-spot-x="0.06" data-machine>Duc Manh</span>
+    <span class="hero-line" data-platform data-top="glyph" data-spot="nguyen" data-spot-x="0.9">Nguyen</span>
+  </h1>
+  <div class="hero-picks" id="hero-picks" role="group" aria-label="Pick a Mike"></div>
+  <div class="hero-bottom">
+    <p class="hero-who">I'm Mike, a student who likes working close to the hardware: boards, circuits and robots that move. This is my build log.</p>
+    <div class="hero-btns">
+      <a class="btn is-solid" href="#select" id="hero-go" data-platform>Choose your Mike</a>
+      <a class="btn" href="#gigs" data-platform>Projects</a>
+    </div>
+  </div>
+  {% comment %} Level: the climb up the right margin, a hidden shortcut on the left {% endcomment %}
+  <div class="lv-ladder lv-hero-ladder" data-clip aria-hidden="true">{% for i in (1..14) %}<i class="plat ledge" data-platform="oneway"></i>{% endfor %}</div>
+  <div class="lv-ladder is-shortcut lv-hero-hidden" data-clip aria-hidden="true">{% for i in (1..12) %}<i class="plat ledge is-hidden" data-platform="hidden"></i>{% endfor %}</div>
+</section>
+
+<div class="wedge-band" id="wedge-band" aria-hidden="true" data-clip>
+  <div class="seam" data-platform="oneway"></div>
+  <div class="wedge" id="wedge"><span class="micro">Select screen</span></div>
+  <i class="plat ledge lv-wedge-a" data-platform="oneway"></i>
+  <i class="plat ledge lv-wedge-b" data-platform="oneway"></i>
+</div>
+
+{% comment %} Full-screen character select. game.js swaps in the other Mikes. {% endcomment %}
+{% assign stat_keys = "power,speed,range,brain,sleep" | split: "," %}
+<section class="select" id="select" aria-labelledby="select-title" style="--c: {{ m0.color }}">
+  {% comment %} Level rails beside the card: the climb on the right; a hidden shortcut on the left {% endcomment %}
+  <div class="lv-rail lv-rail-l" aria-hidden="true">
+    <div class="lv-ladder is-shortcut" data-clip>{% for i in (1..10) %}<i class="plat ledge is-hidden" data-platform="hidden"></i>{% endfor %}</div>
+  </div>
+  <div class="lv-rail lv-rail-r" aria-hidden="true">
+    <div class="lv-ladder" data-clip>{% for i in (1..14) %}<i class="plat ledge" data-platform="oneway"></i>{% endfor %}</div>
+  </div>
+  <p class="vh" id="sel-live" aria-live="polite"></p>
+  <div class="mcard" id="card" data-platform="oneway" data-spot="select-top" data-spot-x="0.16">
+    <div class="mcard-bezel">
+      <div class="mcard-screen" data-clip>
+        <canvas class="mcard-bg" id="card-bg" aria-hidden="true"></canvas>
+        <div class="mcard-shutter" aria-hidden="true"><i></i><i></i></div>
+
+        <div class="mcard-meta">
+          <p class="micro mcard-count"><b id="sel-num">1</b> of <span id="sel-total">{{ mikes.size }}</span></p>
+          <p class="micro sel-keys" id="sel-keys">← → or A D to switch · Enter to walk</p>
+        </div>
+
+        <div class="mcard-stats" data-platform>
+          <h3 class="vh">Stats</h3>
+          <ul class="stats">
+            {% for k in stat_keys %}{% assign v = m0.stats[k] | default: 0 %}
+            <li data-stat="{{ k }}">
+              <span class="stat-label" aria-hidden="true">{{ k | capitalize }}</span>
+              <span class="bar" aria-hidden="true">{% for i in (1..10) %}<i{% if i <= v %} class="on"{% endif %}></i>{% endfor %}</span>
+              <span class="stat-num" aria-hidden="true">{{ v }}</span>
+              <span class="vh">{{ k | capitalize }} {{ v }} of 10</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="mcard-stage" id="sel-stage">
+          <button type="button" class="sel-mike" id="sel-mike" aria-label="Walk as {{ m0.name }}">
+            <canvas id="sel-canvas" width="64" height="64" aria-hidden="true"></canvas>
+          </button>
+          <canvas class="sel-platform" id="sel-platform" width="64" height="6" aria-hidden="true" data-platform="oneway"></canvas>
+        </div>
+
+        <div class="mcard-id">
+          <p class="mcard-ability" id="sel-ability">{{ m0.ability }}</p>
+          <p class="mcard-name" id="sel-name">{{ m0.name }}</p>
+        </div>
+
+        <div class="mcard-panel" id="mcard-panel" role="region" aria-labelledby="panel-label" data-platform>
+          <p class="mcard-tab" id="panel-label">Story &amp; skill</p>
+          <div class="mcard-panel-body">
+            <p id="sel-text">{{ m0.origin }}</p>
+            <ul class="albums" id="sel-albums" hidden></ul>
+            <p class="mcard-skill"><b id="sel-skill-name">{{ m0.ability }}.</b> <span id="sel-skill-text">{{ m0.ability_text }} {{ m0.style }}</span></p>
+          </div>
+        </div>
+
+        <div class="sel-strip" role="group" aria-label="All Mikes">
+          {% for m in mikes %}
+          <button type="button" class="portrait" data-form="{{ m.id }}" style="--own: {{ m.color }}" aria-label="{{ m.name }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" data-platform="oneway"><canvas width="32" height="32" aria-hidden="true"></canvas><span class="badge badge-story" aria-hidden="true"></span></button>
+          {% endfor %}
+          {% comment %} THE MACHINE: game.js shows him once all six stories are heard {% endcomment %}
+          <button type="button" class="portrait portrait-machine" data-form="machine" style="--own: {{ site.data.machine.color }}" aria-label="{{ site.data.machine.title }}" aria-pressed="false" data-platform="oneway" hidden><canvas width="32" height="32" aria-hidden="true"></canvas></button>
+        </div>
+
+        <button type="button" class="mcard-arrow prev" id="sel-prev" aria-label="Previous Mike"></button>
+        <button type="button" class="mcard-arrow next" id="sel-next" aria-label="Next Mike"></button>
+      </div>
+    </div>
+    <h2 class="mcard-title" id="select-title">Choose your Mike</h2>
+    <button type="button" class="btn is-solid btn-play" id="press-start" data-platform>Walk as <span id="press-name">{{ m0.name }}</span></button>
+  </div>
+</section>
+
+{% comment %}
+  Gig board: every project is a gig card (in progress first, then finished), on a carousel
+  with a "1 of N" pager. Works the same with 3 or 30+ projects. In play mode the cards are
+  platforms: their tops and inner divider lines are one-way, and walking off the edge of the
+  board turns the page.
+{% endcomment %}
+<section class="gigs slab" id="gigs" aria-labelledby="gigs-title">
+  <div class="seam seam-dark" aria-hidden="true" data-platform="oneway"></div>
+  <div class="gigs-inner">
+    <div class="lv-ladder is-shortcut lv-gig-hidden" data-clip aria-hidden="true">{% for i in (1..10) %}<i class="plat ledge is-hidden" data-platform="hidden"></i>{% endfor %}</div>
+    <div class="gig-head">
+      <div class="bracket" data-platform="oneway" data-spot="gig-title" data-spot-x="0.4">
+        <p class="micro on-slab">{{ gigs.size }} projects · {{ site.logs.size }} log entries</p>
+        <h2 class="gig-word" id="gigs-title"><span class="stencil">Gig</span> <span>board</span></h2>
+        <div class="lv-ladder lv-head-ladder" data-clip aria-hidden="true">{% for i in (1..6) %}<i class="plat bracket-arm" data-platform="oneway"></i>{% endfor %}</div>
+        <i class="lv-gap" data-gap aria-hidden="true"></i>
+        <i class="plat ledge lv-gap-end" data-platform="oneway" data-skill aria-hidden="true"></i>
+      </div>
+      <div class="gig-intro">
+        <p>Every project is a gig. Open a card<span class="lv-only">, or pick a Mike above and walk the page to reach them</span>.</p>
+      </div>
+    </div>
+
+    <div class="gig-bar">
+      <div class="gig-groups" role="group" aria-label="Jump to a group">
+        {% if active.size > 0 %}<button type="button" class="chip" data-group="in-progress" data-platform>In progress <b>{{ active.size }}</b></button>{% endif %}
+        {% if done.size > 0 %}<button type="button" class="chip" data-group="finished" data-platform>Finished <b>{{ done.size }}</b></button>{% endif %}
+      </div>
+      <div class="pager" id="pager">
+        <button type="button" class="pg-btn prev" id="pg-prev" aria-label="Previous gigs" data-platform></button>
+        <p class="pg-count"><b id="pg-num">1</b> of <span id="pg-total">{{ gigs.size }}</span></p>
+        <button type="button" class="pg-btn next" id="pg-next" aria-label="Next gigs" data-platform></button>
+      </div>
+    </div>
+
+    <div class="gig-view" id="gig-view" tabindex="-1" data-clip>
+      <ol class="gig-track" id="gig-track">
+        {% for p in gigs %}
+        {% assign plogs = site.logs | where: "project", p.slug | sort: "date" | reverse %}
+        {% assign plast = plogs | first %}
+        <li class="gig" data-status="{{ p.status }}">
+          <a class="gig-link" href="{{ p.url | relative_url }}" data-platform="oneway">
+            <span class="gig-top"><span class="micro">{% include part.html project=p %}</span>{% include status.html status=p.status %}</span>
+            <span class="gig-title">{{ p.title }}</span>
+            <span class="gig-sum">{{ p.summary }}</span>
+            {% if p.built %}<span class="gig-rule" data-platform="oneway" aria-hidden="true"></span><span class="gig-built">{{ p.built }}</span>{% endif %}
+            <span class="gig-foot" data-platform="oneway">
+              <span class="micro">{{ plogs.size }} log {% if plogs.size == 1 %}entry{% else %}entries{% endif %}{% if plast %} · latest {{ plast.date | date: "%-d %b %Y" }}{% endif %}</span>
+              {% if plast %}<span class="gig-latest">{{ plast.title }}</span>{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="plat lv-gig-floor" data-platform="oneway" aria-hidden="true"></div>
+  </div>
+</section>
+
+{% if latest.size > 0 %}
+<section class="index wrap-wide" id="latest" aria-labelledby="latest-title">
+  <div class="lv-ladder is-shortcut lv-log-hidden" data-clip aria-hidden="true">{% for i in (1..8) %}<i class="plat ledge is-hidden" data-platform="hidden"></i>{% endfor %}</div>
+  <div class="index-head">
+    <h2 class="sec-title split" id="latest-title">Latest from the log</h2>
+    <p class="more"><a class="btn" href="{{ '/log/' | relative_url }}" data-platform>Full log</a><a class="btn" href="{{ '/about/' | relative_url }}" data-platform data-spot="about">About me</a></p>
+  </div>
+  {% assign latest5 = latest | slice: 0, 5 %}
+  <div class="lv-timeline" data-platform="oneway" data-edge="bottom">
+    {% include timeline.html entries=latest5 show_project=true compact=true link_entries=true %}
+    <i class="lv-spot" data-spot="log" aria-hidden="true"></i>
+  </div>
+</section>
+{% endif %}
+
+{% comment %} Data for game.js and level.js {% endcomment %}
+<script type="application/json" id="game-data">
+{
+  "sprites": {{ '/assets/sprites/sprites.json' | relative_url | jsonify }},
+  "base": {{ '/' | relative_url | jsonify }},
+  "dev": {% if jekyll.environment == "development" %}true{% else %}false{% endif %},
+  "machine": {{ site.data.machine | jsonify }},
+  "mikes": {{ site.data.mikes | jsonify }}
+}
+</script>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.url != "/" %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.summary | default: site.description | strip_html | strip_newlines | escape }}">
+  <meta name="color-scheme" content="dark light">
+  {%- comment -%} Dark by default. A light theme is saved by the header toggle (site.js). {%- endcomment -%}
+  <script>try { if (localStorage.getItem('site.theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Chakra+Petch:wght@500;700&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  {% if page.game %}<link rel="stylesheet" href="{{ '/assets/css/game.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/level.css' | relative_url }}">{% endif %}
+</head>
+<body class="{% if page.game %}home{% else %}inner{% endif %}{% if page.layout == 'project' %} is-project{% endif %}">
+  <a class="skip" href="#content">Skip to content</a>
+  {% include topbar.html %}
+  {% if page.game %}
+  <main id="content">
+    {{ content }}
+  </main>
+  {% elsif page.layout == "project" %}
+  <main id="content">
+    {{ content }}
+  </main>
+  {% else %}
+  <main class="wrap page-main" id="content">
+    {{ content }}
+  </main>
+  {% endif %}
+
+  {% include footer.html %}
+  <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
+  {% if page.game %}<script src="{{ '/assets/js/game.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/level.js' | relative_url }}" defer></script>{% endif %}
+</body>
+</html>

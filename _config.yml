@@ -1,0 +1,44 @@
+title: Duc Manh Nguyen
+alias: Mike The Machine
+description: >-
+  Digital Systems and Design student at Aalto University. Embedded systems,
+  hardware and robotics — this site logs what I'm building.
+intro: Embedded systems, hardware and robotics student at Aalto University. This is a running log of what I'm building.
+
+# Fill these in. Any link left empty is hidden on the site.
+links:
+  github: ""      # e.g. https://github.com/yourname
+  linkedin: ""    # e.g. https://www.linkedin.com/in/yourname
+  email: ""       # e.g. you@example.com
+  cv: ""          # e.g. /assets/cv.pdf  (put the PDF in assets/)
+
+# For a user site (<username>.github.io) leave baseurl empty.
+url: ""
+baseurl: ""
+
+lang: en
+timezone: Europe/Helsinki
+markdown: kramdown
+
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+  logs:
+    output: false   # entries are shown on project pages and /log/, not as their own pages
+
+defaults:
+  - scope:
+      path: ""
+      type: projects
+    values:
+      layout: project
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .bundle
+  - tools
+  - .claude

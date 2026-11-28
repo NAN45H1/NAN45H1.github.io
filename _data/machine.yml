@@ -1,0 +1,12 @@
+# THE MACHINE: a seventh form. He appears once you have heard all six Mikes' stories in
+# play mode: on top of the big name (talk to him with E, then E again to switch), and as a
+# seventh face on the character select. He has every Mike's look in turn and picks the
+# right skill himself: a bridge over a gap, the arm for a high ledge, the hidden ledges
+# nearby; next to text, any of the six effects.
+title: "The Machine"
+color: "#c4b5fd"
+ability: "All of the Above"
+ability_text: "Every Mike's skill, and he picks the right one himself."
+style: "Switches looks mid-fight. Nobody knows which Mike comes next, him included."
+stats: { power: 8, speed: 9, range: 10, brain: 9, sleep: 7 }
+text: "That's all six of me. Hardware, robots, printers, automation, no sleep and a lot of reverb: that's Mike The Machine."

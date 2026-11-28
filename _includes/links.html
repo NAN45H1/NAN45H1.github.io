@@ -1,0 +1,7 @@
+{% assign l = site.links %}
+<ul class="links">
+  {% if l.linkedin != "" and l.linkedin %}<li><a href="{{ l.linkedin }}" rel="me noopener">LinkedIn</a></li>{% endif %}
+  {% if l.github != "" and l.github %}<li><a href="{{ l.github }}" rel="me noopener">GitHub</a></li>{% endif %}
+  {% if l.cv != "" and l.cv %}<li><a href="{{ l.cv | relative_url }}">Resume</a></li>{% endif %}
+  {% if l.email != "" and l.email %}<li><a href="mailto:{{ l.email }}">Contact</a></li>{% endif %}
+</ul>

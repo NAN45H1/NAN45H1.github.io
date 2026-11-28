@@ -1,0 +1,258 @@
+{
+  "hardware": {
+    "idle": {
+      "file": "hardware/idle.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "file": "hardware/walk.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": true
+    },
+    "jump": {
+      "file": "hardware/jump.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 8,
+      "loop": false
+    },
+    "ability": {
+      "file": "hardware/ability.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "robotic": {
+    "idle": {
+      "file": "robotic/idle.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "file": "robotic/walk.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": true
+    },
+    "jump": {
+      "file": "robotic/jump.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 8,
+      "loop": false
+    },
+    "ability": {
+      "file": "robotic/ability.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "print": {
+    "idle": {
+      "file": "print/idle.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "file": "print/walk.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": true
+    },
+    "jump": {
+      "file": "print/jump.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 8,
+      "loop": false
+    },
+    "ability": {
+      "file": "print/ability.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "automation": {
+    "idle": {
+      "file": "automation/idle.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "file": "automation/walk.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": true
+    },
+    "jump": {
+      "file": "automation/jump.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 8,
+      "loop": false
+    },
+    "ability": {
+      "file": "automation/ability.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "sleepless": {
+    "idle": {
+      "file": "sleepless/idle.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "file": "sleepless/walk.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": true
+    },
+    "jump": {
+      "file": "sleepless/jump.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 8,
+      "loop": false
+    },
+    "ability": {
+      "file": "sleepless/ability.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "shoegaze": {
+    "idle": {
+      "file": "shoegaze/idle.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "file": "shoegaze/walk.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": true
+    },
+    "jump": {
+      "file": "shoegaze/jump.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 8,
+      "loop": false
+    },
+    "ability": {
+      "file": "shoegaze/ability.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "robotic-companion": {
+    "idle": {
+      "file": "robotic/companion/idle.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "file": "robotic/companion/walk.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": true
+    },
+    "jump": {
+      "file": "robotic/companion/jump.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 8,
+      "loop": false
+    },
+    "ability": {
+      "file": "robotic/companion/ability.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "automation-companion": {
+    "idle": {
+      "file": "automation/companion/idle.png",
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "loop": true
+    },
+    "ability": {
+      "file": "automation/companion/ability.png",
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "loop": false
+    }
+  }
+}

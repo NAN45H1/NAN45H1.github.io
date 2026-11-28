@@ -1,0 +1,23 @@
+{% comment %}
+  Renders log entries as a vertical timeline.
+  Params: entries (already sorted), show_project (true to label each entry with its project),
+  compact (titles only), link_entries (titles link to the entry on /log/).
+  Each entry has id="log-<file name without date>" so /log/#log-... can point at it.
+{% endcomment %}
+<ol class="timeline">
+  {% for entry in include.entries %}
+    <li class="entry{% if entry.milestone %} milestone{% endif %}" id="log-{{ entry.slug }}" data-platform="oneway">
+      <time class="entry-date mono" datetime="{{ entry.date | date: '%Y-%m-%d' }}">{{ entry.date | date: "%Y-%m-%d" }}</time>
+      <div class="entry-body">
+        {% if include.show_project %}
+          {% assign proj = site.projects | where: "slug", entry.project | first %}
+          <a class="entry-project mono" href="{{ proj.url | relative_url }}">{{ proj.title | default: entry.project }}</a>
+        {% endif %}
+        <h3 class="entry-title">{% if include.link_entries %}<a href="{{ '/log/' | relative_url }}#log-{{ entry.slug }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+        {% unless include.compact %}
+          <div class="prose">{{ entry.content | markdownify }}</div>
+        {% endunless %}
+      </div>
+    </li>
+  {% endfor %}
+</ol>

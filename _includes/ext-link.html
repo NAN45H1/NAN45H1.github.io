@@ -1,0 +1,12 @@
+{%- comment -%}
+  One corner link from _config.yml (links:). Params: url, label, mailto (true for email).
+  Empty links are hidden on the live site. While you preview with `jekyll serve`
+  (development) they show as a grey placeholder, so you can see where they will go.
+{%- endcomment -%}
+{%- if include.url and include.url != "" -%}
+  {%- if include.mailto -%}<a href="mailto:{{ include.url }}">{{ include.label }}</a>
+  {%- elsif include.url contains "://" -%}<a href="{{ include.url }}" rel="me noopener">{{ include.label }}</a>
+  {%- else -%}<a href="{{ include.url | relative_url }}">{{ include.label }}</a>{%- endif -%}
+{%- elsif jekyll.environment == "development" -%}
+  <span class="soon" title="Add this link in _config.yml">{{ include.label }}</span>
+{%- endif -%}

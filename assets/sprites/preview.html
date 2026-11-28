@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mike sprites</title>
+<style>
+  :root { --bg: #0d0b12; --panel: #17141f; --line: #2a2536; --text: #e6e2ef; --dim: #9a93ad; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px;
+           align-items: center; padding: 12px 16px; background: rgba(13, 11, 18, .92);
+           border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+  h1 { font-size: 16px; margin: 0 12px 0 0; }
+  button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+           border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: #8b5cf6; color: #fff; }
+  main { padding: 8px 16px 40px; }
+  section { margin-top: 20px; }
+  h2 { font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #fff3; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           padding: 8px; }
+  canvas { display: block; width: 256px; height: 256px; image-rendering: pixelated;
+           background: var(--stage, #0d0b12); border-radius: 4px; }
+  figcaption { margin-top: 6px; color: var(--dim); font-size: 12px; }
+  figcaption b { color: var(--text); font-weight: 600; }
+  @media (max-width: 600px) { canvas { width: 192px; height: 192px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mike sprites</h1>
+  <button id="play" aria-pressed="true">Pause</button>
+  <span>speed</span>
+  <button data-speed="0.25">¼×</button><button data-speed="0.5">½×</button>
+  <button data-speed="1" aria-pressed="true">1×</button><button data-speed="2">2×</button>
+  <span>stage</span>
+  <button data-stage="#0d0b12" aria-pressed="true">dark</button>
+  <button data-stage="#3a3a46">gray</button><button data-stage="#f4f1ea">light</button>
+</header>
+<main id="main"></main>
+<script>
+const MANIFEST = {"hardware": {"idle": {"file": "hardware/idle.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 5, "loop": true}, "walk": {"file": "hardware/walk.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": true}, "jump": {"file": "hardware/jump.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 8, "loop": false}, "ability": {"file": "hardware/ability.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": false}}, "robotic": {"idle": {"file": "robotic/idle.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 5, "loop": true}, "walk": {"file": "robotic/walk.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": true}, "jump": {"file": "robotic/jump.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 8, "loop": false}, "ability": {"file": "robotic/ability.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": false}}, "print": {"idle": {"file": "print/idle.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 5, "loop": true}, "walk": {"file": "print/walk.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": true}, "jump": {"file": "print/jump.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 8, "loop": false}, "ability": {"file": "print/ability.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": false}}, "automation": {"idle": {"file": "automation/idle.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 5, "loop": true}, "walk": {"file": "automation/walk.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": true}, "jump": {"file": "automation/jump.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 8, "loop": false}, "ability": {"file": "automation/ability.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": false}}, "sleepless": {"idle": {"file": "sleepless/idle.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 5, "loop": true}, "walk": {"file": "sleepless/walk.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": true}, "jump": {"file": "sleepless/jump.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 8, "loop": false}, "ability": {"file": "sleepless/ability.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": false}}, "shoegaze": {"idle": {"file": "shoegaze/idle.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 5, "loop": true}, "walk": {"file": "shoegaze/walk.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": true}, "jump": {"file": "shoegaze/jump.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 8, "loop": false}, "ability": {"file": "shoegaze/ability.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": false}}, "robotic-companion": {"idle": {"file": "robotic/companion/idle.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 5, "loop": true}, "walk": {"file": "robotic/companion/walk.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": true}, "jump": {"file": "robotic/companion/jump.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 8, "loop": false}, "ability": {"file": "robotic/companion/ability.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": false}}, "automation-companion": {"idle": {"file": "automation/companion/idle.png", "frames": 4, "frameWidth": 64, "frameHeight": 64, "fps": 5, "loop": true}, "ability": {"file": "automation/companion/ability.png", "frames": 6, "frameWidth": 64, "frameHeight": 64, "fps": 10, "loop": false}}};
+const META = {"hardware": {"hoodie": "#a78bfa"}, "robotic": {"hoodie": "#8b5cf6"}, "print": {"hoodie": "#6d5ff0"}, "automation": {"hoodie": "#4f6bed"}, "sleepless": {"hoodie": "#191a19"}, "shoegaze": {"hoodie": "#2547a8"}};
+const SCALE = 4, HOLD = 600;          // non-looping animations rest on their last frame, then replay
+let speed = 1, playing = true;
+const players = [];
+
+function player(entry, box) {
+  const c = document.createElement("canvas");
+  c.width = entry.frameWidth * SCALE; c.height = entry.frameHeight * SCALE;
+  const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = false;
+  const img = new Image(); img.src = entry.file;
+  const p = { entry, ctx, img, t: 0 };
+  p.draw = () => {
+    const ms = 1000 / entry.fps, total = entry.frames * ms + (entry.loop ? 0 : HOLD);
+    let f = Math.floor((p.t % total) / ms);
+    if (f >= entry.frames) f = entry.frames - 1;
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (img.complete && img.naturalWidth)
+      ctx.drawImage(img, f * entry.frameWidth, 0, entry.frameWidth, entry.frameHeight,
+                    0, 0, c.width, c.height);
+  };
+  box.prepend(c); players.push(p); return p;
+}
+
+const main = document.getElementById("main");
+for (const [who, anims] of Object.entries(MANIFEST)) {
+  const sec = document.createElement("section");
+  const form = who.replace("-companion", "");
+  const sw = META[form] ? `<span class="swatch" style="background:${META[form].hoodie}"></span>` : "";
+  sec.innerHTML = `<h2>${sw}${who}</h2><div class="row"></div>`;
+  const row = sec.querySelector(".row");
+  for (const [anim, e] of Object.entries(anims)) {
+    const fig = document.createElement("figure");
+    fig.innerHTML = `<figcaption><b>${anim}</b> · ${e.frames}f · ${e.fps}fps · ${e.loop ? "loop" : "once"}</figcaption>`;
+    row.append(fig); player(e, fig);
+  }
+  main.append(sec);
+}
+
+let last = performance.now();
+function tick(now) {
+  const dt = now - last; last = now;
+  for (const p of players) { if (playing) p.t += dt * speed; p.draw(); }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+document.getElementById("play").onclick = (e) => {
+  playing = !playing; e.target.textContent = playing ? "Pause" : "Play";
+  e.target.setAttribute("aria-pressed", playing);
+};
+function group(attr, fn) {
+  const btns = document.querySelectorAll(`[${attr}]`);
+  btns.forEach(b => b.onclick = () => {
+    btns.forEach(o => o.setAttribute("aria-pressed", o === b)); fn(b.getAttribute(attr));
+  });
+}
+group("data-speed", v => speed = +v);
+group("data-stage", v => document.body.style.setProperty("--stage", v));
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{%- comment -%}
+  Auto part number: projects numbered in order of their `started` date
+  (ties broken by file name). Usage: {% include part.html project=p %}
+{%- endcomment -%}
+{%- assign keys = "" | split: "" -%}
+{%- for p in site.projects -%}
+  {%- assign k = p.started | append: "|" | append: p.slug -%}
+  {%- assign keys = keys | push: k -%}
+{%- endfor -%}
+{%- assign keys = keys | sort -%}
+{%- assign me = include.project.started | append: "|" | append: include.project.slug -%}
+{%- assign n = 0 -%}
+{%- for k in keys -%}{%- if k == me -%}{%- assign n = forloop.index -%}{%- endif -%}{%- endfor -%}
+PRJ-{{ n | prepend: "00" | slice: -3, 3 }}

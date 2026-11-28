@@ -1,0 +1,23 @@
+{% comment %}
+  Header on every page: an opaque bar that sticks to the top (nothing shows through).
+  Name plate left, pages and links right, theme toggle at the end.
+  Links come from _config.yml (links:); empty ones are hidden on the live site.
+{% endcomment %}{% assign l = site.links %}
+<header class="site-head" id="topbar">
+  <a class="plate" href="{{ '/' | relative_url }}"{% if page.url == "/" %} aria-current="page"{% endif %}>
+    <span class="plate-name">{{ site.title }}</span>
+    <span class="plate-sub" aria-hidden="true">{{ site.alias | default: "Build log" }}</span>
+  </a>
+  <nav class="head-nav" aria-label="Site">
+    <a href="{{ '/log/' | relative_url }}"{% if page.url == "/log/" %} aria-current="page"{% endif %}>Log</a>
+    <a href="{{ '/about/' | relative_url }}"{% if page.url == "/about/" %} aria-current="page"{% endif %}>About</a>
+    {% include ext-link.html url=l.cv label="Resume" %}
+    {% include ext-link.html url=l.email label="Contact" mailto=true %}
+    <span class="head-sep" aria-hidden="true"></span>
+    {% include ext-link.html url=l.linkedin label="LinkedIn" %}
+    {% include ext-link.html url=l.github label="GitHub" %}
+  </nav>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Switch to the light theme">
+    <span class="vh">Light theme</span><i aria-hidden="true"></i>
+  </button>
+</header>
