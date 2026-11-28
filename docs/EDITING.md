@@ -108,7 +108,10 @@ The home page (`index.html`, `game: true` in its front matter) has four parts:
    ability and name bottom left, and one "Story & skill" panel bottom right
    (origin, album covers for shoegaze, then the ability, what it does and the
    style). The faces run along the bottom edge; "Walk as …" sits in the bottom
-   notch. On phones the content stacks and scrolls inside the screen.
+   notch. On phones (760px and narrower) there's no snapping, and the card
+   is at least one screen tall and grows with its content (no scroll box inside the
+   page). The order is Mike, name, faces, story & skill, stats. On the gig board,
+   each card shows a slice of the next one so it's clear you can swipe.
 3. **Gig board** (a purple slab): every project is a gig card, in progress
    first, then finished, on a carousel with a "1 of N" pager, chamfered arrows
    and buttons that jump to a group. Each card shows the part number, status,

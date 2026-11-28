@@ -188,8 +188,10 @@ html { scroll-snap-type: y proximity; }
 .mcard-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
 .mcard-screen > :not(.mcard-bg):not(.mcard-shutter):not(.mcard-arrow) { position: relative; z-index: 1; }
 
-/* boot: two dark shutters that open the first time the card scrolls in (or after the wipe) */
-.mcard-shutter { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+/* boot: two dark shutters that open the first time the card scrolls in (or after the wipe).
+   Once open they're hidden, so a card that scrolls inside never has a shutter over its lower half. */
+.mcard-shutter { position: absolute; inset: 0; z-index: 4; pointer-events: none; visibility: hidden; transition: visibility 0s 0.45s; }
+.mcard.pre-boot .mcard-shutter { visibility: visible; transition: none; }
 .mcard-shutter i { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--bg-2); transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1); }
 .mcard-shutter i:first-child { top: 0; transform: translateY(-101%); border-bottom: 3px solid var(--hi); }
 .mcard-shutter i + i { bottom: 0; transform: translateY(101%); border-top: 3px solid var(--hi); }
@@ -306,6 +308,8 @@ html { scroll-snap-type: y proximity; }
 .portrait[aria-pressed="true"] { border-color: #fff; background: rgba(255, 255, 255, 0.16); }
 .portrait[aria-pressed="true"]::after { height: 6px; background: var(--hi); }
 .portrait:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* the shaped controls show their own pressed state; no grey tap box on phones */
+.portrait, .mcard-arrow, .sel-mike, .hero-pick, .pg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .portrait[hidden] { display: none; }
 /* THE MACHINE: a double frame in his colour */
 .portrait-machine { border-color: var(--own); box-shadow: inset 0 0 0 2px rgba(10, 8, 18, 0.9), inset 0 0 0 3px var(--own); }
@@ -521,19 +525,28 @@ html { scroll-snap-type: y proximity; }
 }
 
 @media (max-width: 760px) {
+  /* phones: plain scrolling, no snapping */
+  html { scroll-snap-type: none; }
   .hero { padding-top: 16px; padding-bottom: 24px; }
   .hero-name { font-size: 21vw; margin: auto 0; }
   .hero-bottom { margin-top: 0; }
   .hero-who { font-size: 1.05rem; }
-  .hero-btns .btn { padding-left: 16px; padding-right: 20px; }
+  .hero-btns .btn { padding-left: 14px; padding-right: 18px; letter-spacing: 0.04em; }   /* both on one row at 360px */
   .mcard { --k: 18px; --n: 104px; --dt: 26px; --d: 8px; --s: 44px; }
   .mcard-bezel { padding: 6px; }
   .mcard-title { font-size: 0.78rem; letter-spacing: 0.1em; }
+  /* The card is at least one screen tall and grows with its content: no scroll box inside
+     the page. The faces sit right under the name, so switching Mike stays on one screen. */
+  .select, .mcard, .mcard-bezel { height: auto; }
   .mcard-screen {
+    height: auto;
+    min-height: calc(100vh - var(--head) - 12px);
+    min-height: calc(100svh - var(--head) - 12px);
+    overflow: hidden;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "meta" "stage" "id" "panel" "stats" "strip";
+    grid-template-areas: "meta" "stage" "id" "strip" "panel" "stats";
     gap: 16px;
-    padding: calc(var(--dt) + 12px) 22px calc(var(--dt) + 40px);
+    padding: calc(var(--dt) + 12px) 18px calc(var(--dt) + 22px);
   }
   .mcard-stats { padding: 12px; }
   .mcard-arrow { width: 40px; }
@@ -541,12 +554,20 @@ html { scroll-snap-type: y proximity; }
   .mcard-arrow.next { right: 4px; }
   .mcard-name { font-size: 3.2rem; }
   .btn-play { min-width: 0; max-width: calc(100% - 40px); font-size: 0.85rem; }
-  .sel-strip { gap: 6px; }
+  .sel-strip { gap: 4px; }   /* all six faces in one row down to 320px-wide phones */
   .portrait { padding: 2px; }
   .portrait canvas { width: 40px !important; height: 40px !important; }
   .gigs-inner { padding-top: 36px; }
   .stencil { -webkit-text-stroke-width: 2px; }
-  .gig-link { min-height: 260px; }
+  .gig-link { min-height: 220px; }
+}
+
+/* One gig per view on phones: the carousel runs to the screen edge and shows a slice of
+   the next card, so it's clear you can swipe. */
+@media (max-width: 699px) {
+  .gig-view { margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); scroll-padding: 0 var(--gutter); }
+  .gig-track { grid-auto-columns: 86%; }
+  .gig:last-child { scroll-snap-align: end; }
 }
 
 @media (prefers-reduced-motion: reduce) {

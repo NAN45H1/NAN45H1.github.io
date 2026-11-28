@@ -153,8 +153,9 @@
     var mm = measureCtx.measureText('H');
     var asc = mm.fontBoundingBoxAscent || fs * 0.9;
     var cap = mm.actualBoundingBoxAscent || fs * 0.7;
-    // Mike about half the letter height, at a whole number of device pixels per sprite pixel
-    var k = Math.max(1, Math.round(cap * 0.5 / 58 * dpr));
+    // Mike about half the letter height, at a whole number of device pixels per sprite pixel,
+    // and never below one CSS pixel per sprite pixel (on phones half the letter is too small to see or tap)
+    var k = Math.max(1, Math.round(dpr), Math.round(cap * 0.5 / 58 * dpr));
     cast.k = k; cast.dpr = dpr; cast.S = k / dpr;
     heroName.style.setProperty('--mh', Math.round(60 * cast.S + 8) + 'px');
 
@@ -402,8 +403,10 @@
   // The big Mike scales with the screen height (whole pixels), the card fills the viewport.
   function sizeSelect() {
     var sw = screen.clientWidth || 300, sh = screen.clientHeight || 400;
+    // narrow: the card can grow with its content (phones), so go by the viewport, not the card
+    var vh = Math.max(300, (window.innerHeight || sh) - headH());
     var s = mqNarrow.matches
-      ? Math.floor(Math.min(sw * 0.55, sh * 0.34) / 64)
+      ? Math.floor(Math.min(sw * 0.6, vh * 0.34) / 64)
       : Math.floor(Math.min(sh * 0.5, sw * 0.3) / 64);
     s = Math.max(2, Math.min(10, s));
     sel.k = fitCanvas(selCanvas, 64, 64, s);
@@ -707,7 +710,14 @@
 
   function perView() { return Math.max(1, parseInt(getComputedStyle(view).getPropertyValue('--per'), 10) || 1); }
   function gapPx() { return parseFloat(getComputedStyle(track).columnGap) || 16; }
-  function stride() { return view.clientWidth + gapPx(); }
+  // One page = per cards. Measured from the cards, since on phones a card is narrower than the view.
+  function stride() {
+    if (cards.length > 1) {
+      var d = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+      if (d > 0) return d * perView();
+    }
+    return view.clientWidth + gapPx();
+  }
   function maxScroll() { return Math.max(0, view.scrollWidth - view.clientWidth); }
 
   function updatePager() {
