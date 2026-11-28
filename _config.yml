@@ -7,8 +7,8 @@ intro: Embedded systems, hardware and robotics student at Aalto University. This
 
 # Fill these in. Any link left empty is hidden on the site.
 links:
-  github: ""      # e.g. https://github.com/yourname
-  linkedin: ""    # e.g. https://www.linkedin.com/in/yourname
+  github: "https://github.com/NAN45H1"
+  linkedin: "https://www.linkedin.com/in/manh-nguyen-duc-19208ndm"
   email: ""       # e.g. you@example.com
   cv: ""          # e.g. /assets/cv.pdf  (put the PDF in assets/)
 
