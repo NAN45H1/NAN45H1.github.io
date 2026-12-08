@@ -23,6 +23,8 @@ Robotics Club (AROC).
   custom wrist, mounted the first hand, and wrote the hand control code.
 - **Simulation:** built an Isaac Lab training setup for the T1, then moved
   training to MuJoCo so it could run without an RTX GPU.
+- **Control app:** rewrote the robot's control app as our own phone and PC
+  web app, based on Booster's official app.
 - **"Follow me" policy:** trained one whole-body policy that makes the
   simulated T1 (we call her Lindy) copy human motion while keeping her
   balance. It started on a CPU and moved to an RTX 5090 workstation.
@@ -50,11 +52,26 @@ robot.
 
 Motion clips: LAFAN1 dataset by Ubisoft La Forge.
 
+## Our own control app
+
+Booster's official phone app is closed-source, so we rewrote it ourselves on top of
+the public Booster SDK. It runs in a browser on a phone or PC: modes, walking
+joysticks, head control, Booster's dances and our own trained skills, live
+joint status (angle, torque, temperature) and a big STOP button. A simulator
+mode runs the same page against MuJoCo, so we can try things without the
+robot. I also read Booster's app to learn how it sets up the robot's Wi-Fi
+over Bluetooth, and wrote our own version, which works on the real T1.
+
+![Our control app connected to the real T1](/assets/img/booster-t1/app-robot.jpg)
+
 ## Current status
 
 One hand is mounted and controllable. A boxing policy trained in MuJoCo ran
 on the real T1 for 26 seconds without falling, the first proof that our
-simulation training transfers to hardware. Next: the second hand, recording
+simulation training transfers to hardware.
+
+<video class="portrait" controls muted loop playsinline preload="none" poster="/assets/img/booster-t1/real-boxing.jpg" src="/assets/video/booster-t1/real-boxing.mp4"></video>
+ Next: the second hand, recording
 my own moves in the Rokoko suit, and live teleoperation.
 
 ## Team
