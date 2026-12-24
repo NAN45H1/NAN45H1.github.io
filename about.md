@@ -11,7 +11,9 @@ boards talking, figuring out how a circuit works, and making machines move.
 ## Studies
 
 - BSc, Digital Systems and Design — Aalto University, Finland
-- Member of the AS guild and the Aalto Robotics Club (AROC)
+- Member of the AS guild
+- Robot policy maker at the Aalto Robotics Club (AROC): I train the control
+  policies that make robots move, using reinforcement learning
 
 ## Interests
 
