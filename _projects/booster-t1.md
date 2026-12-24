@@ -71,8 +71,9 @@ on the real T1 for 26 seconds without falling, the first proof that our
 simulation training transfers to hardware.
 
 <video class="portrait" controls muted loop playsinline preload="none" poster="/assets/img/booster-t1/real-boxing.jpg" src="/assets/video/booster-t1/real-boxing.mp4"></video>
- Next: the second hand, recording
-my own moves in the Rokoko suit, and live teleoperation.
+
+I have also recorded my first clip in the Rokoko suit, and it converted
+cleanly onto Lindy. Next: the second hand and live teleoperation.
 
 ## Team
 
